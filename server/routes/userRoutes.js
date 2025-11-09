@@ -420,11 +420,18 @@ router.get("/receivedrequests", async (req, res) => {
     const userRequests = await requestsModel
       .findOne({ userId: userId })
       .populate("requests", "username _id pfp");
+
+    // If there are no requestsModel document for this user, return empty array
+    if (!userRequests || !Array.isArray(userRequests.requests)) {
+      return res.status(200).json([]);
+    }
+
     const userDetails = userRequests.requests.map((user) => ({
       userId: user._id,
       username: user.username,
-      pfp:user.pfp
+      pfp: user.pfp,
     }));
+
     return res.status(200).json(userDetails);
   } catch (error) {
     return res.status(500).json({ message: error });
